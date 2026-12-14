@@ -924,6 +924,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.googleDriveSync.updateUI();
   }
 
-  // スキャン開始
-  scanner.start();
+  // スキャン開始（サポートON時のみ自動開始）
+  if (scanner.supportEnabled) {
+    scanner.start();
+  }
 });

@@ -55,10 +55,11 @@ class ScanEngine {
     this.lastTriggerTime = 0;
     this.debounceMs = 350;
 
-    // 介助者（お母さん）用サポートON/OFF
-    this.supportEnabled = true;
+    // 介助者（お母さん）用サポートON/OFF（初期状態はOFF：通常タッチモードで開始）
+    this.supportEnabled = false;
 
     this.initEvents();
+    this.updateSupportUI();
   }
 
   initEvents() {
@@ -86,20 +87,18 @@ class ScanEngine {
 
     // リサイズ時に位置調整
     window.addEventListener('resize', () => {
-      if (this.mode === 'crosshair' && this.crosshairState !== 'IDLE') {
+      if (this.supportEnabled && this.mode === 'crosshair' && this.crosshairState !== 'IDLE') {
         this.resetCrosshair();
         this.start();
       }
     });
   }
 
-  toggleSupport() {
-    this.supportEnabled = !this.supportEnabled;
+  /** サポートON/OFFに応じたヘッダー・フッターUI状態を反映する */
+  updateSupportUI() {
     const btn = document.getElementById('btn-support-toggle');
 
     if (!this.supportEnabled) {
-      // サポートOFF（通常タッチモード）
-      this.stop();
       if (btn) {
         btn.classList.add('off');
         btn.textContent = '▶ サポートONにする';
@@ -113,7 +112,6 @@ class ScanEngine {
         this.modeIndicator.textContent = 'モード: 通常タッチ（介助）';
       }
     } else {
-      // サポートON（スイッチスキャン再開）
       if (btn) {
         btn.classList.remove('off');
         btn.textContent = '🖐️ サポートOFF（通常タッチ）';
@@ -126,6 +124,16 @@ class ScanEngine {
       if (this.modeIndicator) {
         this.modeIndicator.textContent = `モード: ${this.mode === 'item' ? '項目スキャン' : '十字線スキャン'}`;
       }
+    }
+  }
+
+  toggleSupport() {
+    this.supportEnabled = !this.supportEnabled;
+    this.updateSupportUI();
+
+    if (!this.supportEnabled) {
+      this.stop();
+    } else {
       this.start();
     }
 
@@ -136,7 +144,7 @@ class ScanEngine {
 
   setMode(newMode) {
     this.mode = newMode;
-    if (this.modeIndicator) {
+    if (this.supportEnabled && this.modeIndicator) {
       this.modeIndicator.textContent = `モード: ${this.mode === 'item' ? '項目スキャン' : '十字線スキャン'}`;
     }
     this.restart();
@@ -192,9 +200,11 @@ class ScanEngine {
       this.statusBadge.style.color = '#000';
       this.statusBadge.textContent = '入力感知！';
       setTimeout(() => {
-        this.statusBadge.style.backgroundColor = '#065f46';
-        this.statusBadge.style.color = '#6ee7b7';
-        this.statusBadge.textContent = 'ボタン入力受付中';
+        if (this.supportEnabled) {
+          this.statusBadge.style.backgroundColor = '#065f46';
+          this.statusBadge.style.color = '#6ee7b7';
+          this.statusBadge.textContent = 'ボタン入力受付中';
+        }
       }, 350);
     }
 
@@ -567,7 +577,7 @@ class ScanEngine {
     }
 
     setTimeout(() => {
-      if (this.mode === 'crosshair') {
+      if (this.supportEnabled && this.mode === 'crosshair') {
         this.resetCrosshair();
         this.crosshairState = 'SCAN_Y';
         this.lastFrameTime = performance.now();

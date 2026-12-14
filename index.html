@@ -29,7 +29,7 @@
     <header class="app-header">
       <div class="header-left">
         <h1 class="app-title"><span class="title-logo">👆</span> OneTouch<span class="title-plus">+</span></h1>
-        <div id="input-status-badge" class="status-badge">ボタン入力受付中</div>
+        <div id="input-status-badge" class="status-badge" style="background-color: #1d4ed8; color: #bfdbfe;">介助モード（画面直接タッチ操作）</div>
         <div id="offline-status-badge" class="offline-badge" title="インターネットがなくても動きます">📶 オフラインOK</div>
       </div>
       <div class="header-right">
@@ -44,7 +44,7 @@
           <span>Googleで保存</span>
         </button>
 
-        <button id="btn-support-toggle" class="btn-support" data-action="toggle-support">🖐️ サポートOFF（通常タッチ）</button>
+        <button id="btn-support-toggle" class="btn-support off" data-action="toggle-support">▶ サポートONにする</button>
         <button id="btn-settings-toggle" class="btn-sub scannable" data-action="toggle-settings">⚙️ 設定</button>
       </div>
     </header>
@@ -438,7 +438,7 @@
       <div class="footer-hint">
         💡 <strong>OneTouch+:</strong> ナースコールボタン・画面タッチ・スペースキーのいずれかで操作できます。
       </div>
-      <div id="scan-mode-indicator" class="scan-indicator">モード: 項目スキャン</div>
+      <div id="scan-mode-indicator" class="scan-indicator">モード: 通常タッチ（介助）</div>
     </footer>
   </div>
 
