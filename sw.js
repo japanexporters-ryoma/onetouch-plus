@@ -3,7 +3,7 @@
  * 入院中やWi-Fiのない環境でも、朗読小説やおはなしカードが完全動作するよう全リソースをキャッシュ
  */
 
-const CACHE_NAME = 'onetouch-plus-v6';
+const CACHE_NAME = 'onetouch-plus-v7';
 
 // オフラインキャッシュ対象の完全リスト
 const PRECACHE_ASSETS = [
@@ -11,12 +11,12 @@ const PRECACHE_ASSETS = [
   './index.html',
   './manifest.json',
   './icon.svg',
-  './css/style.css',
-  './js/app.js',
-  './js/audio.js',
-  './js/books-data.js',
-  './js/drive.js',
-  './js/scanner.js',
+  './css/style.css?v=20261214',
+  './js/app.js?v=20261214',
+  './js/audio.js?v=20261214',
+  './js/books-data.js?v=20261214',
+  './js/drive.js?v=20261214',
+  './js/scanner.js?v=20261214',
   
   // 朗読小説 センテンス完全同期音声ファイル
   './audio/books_sentence/botchan_0.mp3',
@@ -294,9 +294,9 @@ self.addEventListener('fetch', (event) => {
                       url.pathname === '';
 
   if (isCodeAsset) {
-    // プログラムコード: Network First (最新の修正を即座に反映、オフライン時はキャッシュ)
+    // プログラムコード: Network First (HTTPキャッシュをバイパスし最新を即座に反映、オフライン時はキャッシュ)
     event.respondWith(
-      fetch(event.request).then((networkResponse) => {
+      fetch(event.request, { cache: 'no-cache' }).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -305,7 +305,7 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       }).catch(() => {
-        return caches.match(event.request).then((cached) => cached || caches.match('./index.html'));
+        return caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'));
       })
     );
   } else {

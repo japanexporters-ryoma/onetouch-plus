@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261214">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -494,20 +494,22 @@
   </div>
 
   <!-- スクリプト読み込み -->
-  <script src="js/audio.js"></script>
-  <script src="js/books-data.js"></script>
-  <script src="js/drive.js"></script>
-  <script src="js/scanner.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/audio.js?v=20261214"></script>
+  <script src="js/books-data.js?v=20261214"></script>
+  <script src="js/drive.js?v=20261214"></script>
+  <script src="js/scanner.js?v=20261214"></script>
+  <script src="js/app.js?v=20261214"></script>
   <!-- Service Worker 登録（完全オフライン対応 & 自動更新） -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then((reg) => {
             console.log('OneTouch+ Service Worker registered:', reg.scope);
             // 最新コードを常にチェック
-            reg.update();
+            if (typeof reg.update === 'function') {
+              reg.update().catch((err) => console.warn('Service Worker update skipped:', err));
+            }
             const badge = document.getElementById('offline-status-badge');
             if (badge) {
               badge.textContent = '📶 オフラインOK';
